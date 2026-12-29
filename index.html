@@ -440,13 +440,13 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 // ---------- audio ----------
 let AC=null,ambientGain=null,streamGain=null;
 function initAudio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();
- ambientGain=AC.createGain();ambientGain.gain.value=0.42;ambientGain.connect(AC.destination);
+ ambientGain=AC.createGain();ambientGain.gain.value=0.80;ambientGain.connect(AC.destination);
  // wind: filtered noise, slow LFO
  const len=AC.sampleRate*3,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
  let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.2;}
  const wind=AC.createBufferSource();wind.buffer=buf;wind.loop=true;
  const wf=AC.createBiquadFilter();wf.type='lowpass';wf.frequency.value=420;
- const wg=AC.createGain();wg.gain.value=0.16;
+ const wg=AC.createGain();wg.gain.value=0.30;
  wind.connect(wf).connect(wg).connect(ambientGain);wind.start();
  const lfo=AC.createOscillator();lfo.frequency.value=0.07;const lg=AC.createGain();lg.gain.value=0.07;
  lfo.connect(lg).connect(wg.gain);lfo.start();
@@ -460,13 +460,13 @@ function chirp(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=
  o.type='sine';const f=2400+Math.random()*1400;
  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.35,t+0.09);
  o.frequency.exponentialRampToValueAtTime(f*0.9,t+0.2);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.035,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.075,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
  o.connect(g).connect(ambientGain);o.start(t);o.stop(t+0.3);}
 function scheduleBird(){setTimeout(()=>{if(player.started&&!document.hidden){chirp();if(Math.random()<0.5)setTimeout(chirp,320);}scheduleBird();},2600+Math.random()*5200);}
 function footstep(){if(!AC)return;const t=AC.currentTime,len=AC.sampleRate*0.09,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=650;
- const g=AC.createGain();g.gain.value=0.10;s.connect(f).connect(g).connect(ambientGain);s.start(t);}
+ const g=AC.createGain();g.gain.value=0.24;s.connect(f).connect(g).connect(ambientGain);s.start(t);}
 const song=new Audio('assets/audio/happy_birthday_panpan.mp3');song.preload='auto';
 const friend1=new Audio('assets/audio/friend_01.mp3');friend1.preload='auto';
 const friend2=new Audio('assets/audio/friend_02.mp3');friend2.preload='auto';
@@ -482,10 +482,10 @@ const FALLBACK_F1=[{"start": 0.9, "end": 1.78, "en": "Happy birthday!", "zh": "�
 const FALLBACK_F2=[{"en": "С днём рождения!", "end": 2.45, "start": 0.45, "zh": "生日快乐！"}, {"en": "Желаю всего хорошего,", "end": 3.65, "start": 2.5, "zh": "祝你一切都好，"}, {"en": "счастья, здоровья,", "end": 5.35, "start": 3.7, "zh": "幸福、健康，"}, {"en": "любви, успехов во всём", "end": 7.0, "start": 5.45, "zh": "爱情，事事成功，"}, {"en": "и всего наилучшего!", "end": 9.75, "start": 7.05, "zh": "万事如意！"}];
 let songSubs=FALLBACK_SONG_SUBS,friend1Subs=FALLBACK_F1,friend2Subs=FALLBACK_F2;
 const pendingPlays=[];let voiceUntil=0,songRamp=null;
-function duckSong(){clearInterval(songRamp);song.volume=0.06;}
+function duckSong(){clearInterval(songRamp);song.volume=0.04;}
 function restoreSong(){clearInterval(songRamp);
- songRamp=setInterval(()=>{song.volume=Math.min(0.85,song.volume+0.05);
-  if(song.volume>=0.85)clearInterval(songRamp);},90);}
+ songRamp=setInterval(()=>{song.volume=Math.min(0.55,song.volume+0.035);
+  if(song.volume>=0.55)clearInterval(songRamp);},90);}
 function playWithSubs(audio,subs,onEnd){
  let raf,fallbackStart=null;
  const tick=()=>{let t=audio.currentTime;
@@ -529,14 +529,14 @@ function wave(npc,t,active){if(active&&!npc.userData.waving){npc.userData.waving
   npc.setLocalEulerAngles(0,npc.getLocalEulerAngles().y,0);}}
 async function triggerNpc(which){voiceUntil=performance.now()+(which===1?4200:10400);
  if(which===1){state.npc1=true;
-  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.22,AC.currentTime+0.6);duckSong();
+  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.55,AC.currentTime+0.6);duckSong();
   const raw=friend1Subs||[{start:0.9,end:1.78,zh:'生日快乐！'},{start:2.2,end:2.8,zh:'生日快乐！'}];
   const subs=raw.map(x=>({start:x.start,end:x.end,en:'',zh:x.zh})); // Chinese only
-  await playWithSubs(friend1,subs,()=>{restoreSong();if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.42,AC.currentTime+1);});
+  await playWithSubs(friend1,subs,()=>{restoreSong();if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.80,AC.currentTime+1);});
  }else{state.npc2=true;
-  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.22,AC.currentTime+0.6);duckSong();
+  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.55,AC.currentTime+0.6);duckSong();
   const subs=friend2Subs||[{start:0,end:9.9,en:'С днём рождения! Желаю всего хорошего, счастья, здоровья, любви, успехов во всём и всего наилучшего!',zh:'生日快乐！祝你一切都好，幸福、健康、爱情，事事成功，万事如意！'}];
-  await playWithSubs(friend2,subs,()=>{restoreSong();if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.42,AC.currentTime+1);});}}
+  await playWithSubs(friend2,subs,()=>{restoreSong();if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.80,AC.currentTime+1);});}}
 // ---------- celebration ----------
 const wishBtn=document.getElementById('wishBtn'),blessing=document.getElementById('blessing'),buttons=document.getElementById('buttons');
 function startCelebration(){if(state.celebration)return;state.celebration=true;state.songPlayed=true;
@@ -545,19 +545,19 @@ function startCelebration(){if(state.celebration)return;state.celebration=true;s
  window.__cakeGlow.light.intensity=2.2;
  balloons.forEach((b,i)=>setTimeout(()=>b.rise=1,600+i*260));
  burstConfetti(150);setTimeout(()=>burstConfetti(110),9000);setTimeout(()=>burstConfetti(170),78000);
- if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.30,AC.currentTime+2);
+ if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.70,AC.currentTime+2);
  /* music keeps playing from first colour; never restarted at cake */
  setTimeout(()=>{if(!state.blown)wishBtn.style.display='block';},9000);}
 function onSongEnd(){if(!state.celebration)return;wishBtn.style.display='none';
  blessing.innerHTML='<div class="en">May your life always be filled with color.<br>May every new day bring you happiness.<br><br>Happy Birthday, Panpan.<br>December 29, 2026<br><br>A little world, made just for you.<br>— David Lysander</div>'+
  '<div class="zh">愿你的生活永远充满色彩。<br>愿每一个崭新的日子都为你带来快乐。<br><br>章晨静，生日快乐。<br>2026年12月29日<br><br>一个专门为你创造的小世界。</div>';
  blessing.classList.add('on');buttons.style.display='flex';
- if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.4,AC.currentTime+2);}
+ if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.80,AC.currentTime+2);}
 wishBtn.onclick=()=>{state.wished=true;state.blown=true;wishBtn.style.display='none';
  window.__candles.forEach((f,i)=>setTimeout(()=>{f.enabled=false;},i*220));
  setTimeout(()=>{window.__cakeGlow.light.intensity=0.5;showSub('May your wish come true.','愿你的愿望成真。',4200);},2100);};
 document.getElementById('replayBtn').onclick=()=>{blessing.classList.remove('on');buttons.style.display='none';
- if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.30,AC.currentTime+1);
+ if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.70,AC.currentTime+1);
  song.currentTime=0;playWithSubs(song,songSubs.length?songSubs:FALLBACK_SONG_SUBS,onSongEnd);};
 document.getElementById('exploreBtn').onclick=()=>{blessing.classList.remove('on');buttons.style.display='none';};
 document.getElementById('restartBtn').onclick=()=>{location.reload();};
@@ -590,10 +590,10 @@ app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
   satTarget=Math.max(satTarget,satForZ(4-player.maxProg));
   if(state.celebration)satTarget=1;
   player.sat+=(satTarget-player.sat)*Math.min(1,dt*0.55);
-  if(!state.songPlayed&&player.sat>0.02){state.songPlayed=true;song.currentTime=0;song.volume=0.85;
+  if(!state.songPlayed&&player.sat>0.02){state.songPlayed=true;song.currentTime=0;song.volume=0.55;
    playWithSubs(song,songSubs.length?songSubs:FALLBACK_SONG_SUBS,onSongEnd);}
   applySat();
-  if(streamGain)streamGain.gain.value=Math.max(0,0.20*(1-Math.abs(player.z+86)/26));
+  if(streamGain)streamGain.gain.value=Math.max(0,0.34*(1-Math.abs(player.z+86)/26));
   const d1=Math.hypot(player.x-npc1.getLocalPosition().x,player.z-npc1Z);
   const d2=Math.hypot(player.x-npc2.getLocalPosition().x,player.z-npc2Z);
   if(!state.npc1&&d1<8.5)triggerNpc(1);
