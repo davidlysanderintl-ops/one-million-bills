@@ -54,21 +54,21 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 <div id="hint" style="opacity:0">Left thumb to walk · Right thumb to look<br>左手行走 · 右手转动视角</div>
 <div id="joyBase"><div id="joyKnob"></div></div>
 <button id="wishBtn" class="gbtn">Make a wish · Blow Out the Candles<small>许下一个愿望 · 吹灭生日蜡烛</small></button>
-<div id="blessing" class="panel"></div>
+<div id="blessing" class="panel" style="display:none"></div>
 <div id="title">
 <div class="studio">VARELON STUDIOS</div>
 <h1>A WORLD FOR PANPAN</h1><div class="zh">为你而生的世界</div>
 <div class="rule"></div>
 <div class="date">December 29, 2026<br>2026年12月29日</div>
-<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v12</div>
+<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v15</div>
 <button id="begin" disabled>Begin Your Journey<small>开启你的旅程</small></button>
 <div id="loading">LOADING · 加载中</div>
 </div>
 <div id="lyric-top"><div class="en"></div><div class="zh"></div></div>
-<script src="playcanvas.min.js?v=12"></script>
+<script src="playcanvas.min.js?v=15"></script>
 <script>
 window.addEventListener('error',e=>{const v=document.getElementById('ver');
- if(v)v.textContent='v12 · '+(e.message||'error');});
+ if(v)v.textContent='v15 · '+(e.message||'error');});
 
 'use strict';
 const Q=new URLSearchParams(location.search);
@@ -292,8 +292,8 @@ function loadNpc(url,x,z,scale){
   holder.userData.play('idle_breathe');
  });
  return holder;}
-const npc1=loadNpc('assets/models/npc1_cute_boy.glb?v=12',pathX(npc1Z)+2.6,npc1Z,0.62);
-const npc2=loadNpc('assets/models/npc2_cute_girl.glb?v=12',pathX(npc2Z)-2.7,npc2Z,0.62);
+const npc1=loadNpc('assets/models/npc1_cute_boy.glb?v=15',pathX(npc1Z)+2.6,npc1Z,0.62);
+const npc2=loadNpc('assets/models/npc2_cute_girl.glb?v=15',pathX(npc2Z)-2.7,npc2Z,0.62);
 // ---------- cake & celebration ----------
 const cakeZ=-176,cakeX=pathX(cakeZ);
 const cake=new pc.Entity();cake.setLocalPosition(cakeX,groundH(cakeX,cakeZ),cakeZ);app.root.addChild(cake);
@@ -354,7 +354,7 @@ const balloons=[];
 // butterflies + birds
 const butterflies=[];
 (function fauna(){
- app.assets.loadFromUrl('assets/models/butterfly.glb?v=12','container',(err,asset)=>{
+ app.assets.loadFromUrl('assets/models/butterfly.glb?v=15','container',(err,asset)=>{
   if(err){console.error('butterfly load failed',err);return;}
   for(let i=0;i<14;i++){const z=-10-rnd()*165,x=pathX(z)+(rnd()-0.5)*16;
    const b=new pc.Entity();b.setLocalPosition(x,groundH(x,z)+1+rnd(),z);app.root.addChild(b);
@@ -363,7 +363,7 @@ const butterflies=[];
    butterflies.push({e:b,m,cx:x,cz:z,ph:rnd()*20,r:2+rnd()*4});}
  });
  window.__birds=[];
- app.assets.loadFromUrl('assets/models/bird.glb?v=12','container',(err,asset)=>{
+ app.assets.loadFromUrl('assets/models/bird.glb?v=15','container',(err,asset)=>{
   if(err){console.error('bird load failed',err);return;}
   for(let i=0;i<7;i++){const b=new pc.Entity();
    b.setLocalPosition((rnd()-0.5)*160,34+rnd()*22,-40-rnd()*180);app.root.addChild(b);
@@ -476,9 +476,9 @@ function footstep(){if(!AC)return;const t=AC.currentTime,len=AC.sampleRate*0.09,
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=650;
  const g=AC.createGain();g.gain.value=0.24;s.connect(f).connect(g).connect(ambientGain);s.start(t);}
-const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=12');song.preload='auto';
-const friend1=new Audio('assets/audio/friend_01.mp3?v=12');friend1.preload='auto';
-const friend2=new Audio('assets/audio/friend_02.mp3?v=12');friend2.preload='auto';
+const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=15');song.preload='auto';
+const friend1=new Audio('assets/audio/friend_01.mp3?v=15');friend1.preload='auto';
+const friend2=new Audio('assets/audio/friend_02.mp3?v=15');friend2.preload='auto';
 // ---------- subtitles ----------
 const subEl=document.getElementById('subtitle'),subEn=subEl.querySelector('.en'),subZh=subEl.querySelector('.zh');
 let subTimer=null,subOwner=null;
@@ -494,23 +494,27 @@ const FALLBACK_SONG_SUBS=[{"start": 2.1, "end": 5.7, "en": "Oh Panpan, it's your
 const FALLBACK_F1=[{"start": 0.9, "end": 1.78, "en": "Happy birthday!", "zh": "生日快乐！"}, {"start": 2.2, "end": 2.8, "en": "Happy birthday!", "zh": "生日快乐！"}];
 const FALLBACK_F2=[{"en": "С днём рождения!", "end": 2.45, "start": 0.45, "zh": "生日快乐！"}, {"en": "Желаю всего хорошего,", "end": 3.65, "start": 2.5, "zh": "祝你一切都好，"}, {"en": "счастья, здоровья,", "end": 5.35, "start": 3.7, "zh": "幸福、健康，"}, {"en": "любви, успехов во всём", "end": 7.0, "start": 5.45, "zh": "爱情，事事成功，"}, {"en": "и всего наилучшего!", "end": 9.75, "start": 7.05, "zh": "万事如意！"}];
 let songSubs=FALLBACK_SONG_SUBS,friend1Subs=FALLBACK_F1,friend2Subs=FALLBACK_F2;
-const pendingPlays=[];let voiceUntil=0,songRamp=null;
-function duckSong(){clearInterval(songRamp);song.volume=0.01;if(songGain&&AC)songGain.gain.setTargetAtTime(0.015,AC.currentTime,0.08);}
-function restoreSong(){clearInterval(songRamp);
- if(songGain&&AC)songGain.gain.setTargetAtTime(0.55,AC.currentTime,0.45);
- songRamp=setInterval(()=>{song.volume=Math.min(0.55,song.volume+0.035);
-  if(song.volume>=0.55)clearInterval(songRamp);},90);}
+const pendingPlays=[];let voiceUntil=0,songRamp=null,musicPausedForVoice=false,songWasPlaying=false;
+function duckSong(){/* friend speaking: PAUSE music, resume from same position after */
+ songWasPlaying=state.songPlayed&&!song.paused&&!song.ended;
+ musicPausedForVoice=true;lyricTopEl.style.opacity='0';
+ if(songWasPlaying){try{song.pause();}catch(e){}}}
+function restoreSong(){musicPausedForVoice=false;
+ if(songWasPlaying&&state.songPlayed&&!state.songEnded&&!song.ended)
+  song.play().catch(()=>{pendingPlays.push(song);});
+ songWasPlaying=false;}
 const lyricTopEl=document.getElementById('lyric-top'),lyricEn=lyricTopEl.querySelector('.en'),lyricZh=lyricTopEl.querySelector('.zh');
 let lyricTimer=null,lyricT=0,lyricLastMs=0,lyricStarted=false;
 function startLyricEngine(){
  if(lyricStarted)return;lyricStarted=true;lyricT=0;lyricLastMs=performance.now();
  const cues=(songSubs&&songSubs.length)?songSubs:FALLBACK_SONG_SUBS;
- const step=()=>{const now=performance.now();lyricT+=Math.min(0.5,(now-lyricLastMs)/1000);lyricLastMs=now;
+ const step=()=>{const now=performance.now();if(!musicPausedForVoice)lyricT+=Math.min(0.5,(now-lyricLastMs)/1000);lyricLastMs=now;
   /* sync to music when its clock is genuinely advancing; wall clock otherwise */
   const ct=song.currentTime||0;
   if(!song.paused&&ct>0.2&&Math.abs(ct-lyricT)>0.75)lyricT=ct;
   const line=cues.find(x=>lyricT>=x.start&&lyricT<x.end);
-  if(line){if(lyricEn.textContent!==line.en)lyricEn.textContent=line.en;
+  if(musicPausedForVoice)lyricTopEl.style.opacity='0';
+  else if(line){if(lyricEn.textContent!==line.en)lyricEn.textContent=line.en;
    if(lyricZh.textContent!==line.zh)lyricZh.textContent=line.zh;
    lyricTopEl.style.opacity='1';}
   else lyricTopEl.style.opacity='0';
@@ -542,7 +546,9 @@ function playWithSubs(audio,subs,onEnd){
    else hideSub(key);
   }
   const lastEnd=subs&&subs.length?subs[subs.length-1].end:0;
-  if(!audio.ended&&(t<lastEnd+0.5||!audio.paused))raf=requestAnimationFrame(tick);
+  if(audio===song){if(!audio.ended)raf=requestAnimationFrame(tick);
+   else if(onEnd&&!audio.__endFired){audio.__endFired=true;onEnd();}}
+  else if(!audio.ended&&(t<lastEnd+0.5||!audio.paused))raf=requestAnimationFrame(tick);
   else if(onEnd&&!audio.__endFired){audio.__endFired=true;hideSub(key);onEnd();}
  };
  audio.onplay=()=>{document.getElementById('soundBtn').style.display='none';
@@ -558,7 +564,7 @@ function playWithSubs(audio,subs,onEnd){
 function wxUnlock(){if(AC&&AC.state==='suspended')AC.resume();
  /* NEVER play friend voices here: they may only start on NPC proximity.
     Only resume the song, and only after it has legitimately started. */
- if(typeof state!=='undefined'&&state.songPlayed&&song.paused&&!song.__done&&!song.ended)
+ if(typeof state!=='undefined'&&state.songPlayed&&!musicPausedForVoice&&song.paused&&!song.__done&&!song.ended)
   song.play().catch(()=>{});}
 document.addEventListener('WeixinJSBridgeReady',()=>{wxUnlock();
  try{WeixinJSBridge.invoke('getNetworkType',{},()=>wxUnlock());}catch(e){}},false);
@@ -572,7 +578,7 @@ document.getElementById('soundBtn').onclick=()=>{wxUnlock();
 document.addEventListener('touchstart',()=>{wxUnlock();
  while(pendingPlays.length){const a=pendingPlays.shift();if(!a.__done&&!a.ended)a.play().catch(()=>{});}},{passive:true});
 // ---------- NPC encounters ----------
-const state={npc1:false,npc2:false,celebration:false,songPlayed:false,wished:false,blown:false,blessingShown:false};
+const state={npc1:false,npc2:false,celebration:false,songPlayed:false,wished:false,blown:false,blessingShown:false,songEnded:false};
 function facePlayer(npc,dt){const p=npc.getLocalPosition();
  const target=Math.atan2(player.x-p.x,player.z-p.z)*57.2958;
  let cur=npc.getLocalEulerAngles().y,diff=((target-cur+540)%360)-180;
@@ -612,11 +618,20 @@ function startCelebration(){if(state.celebration)return;state.celebration=true;s
  burstConfetti(150);setTimeout(()=>burstConfetti(110),9000);setTimeout(()=>burstConfetti(170),78000);
  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.70,AC.currentTime+2);
  /* music keeps playing from first colour; never restarted at cake */
- setTimeout(()=>{if(!state.blown)wishBtn.style.display='block';},9000);}
-function onSongEnd(){if(state.blessingShown)return;state.blessingShown=true;wishBtn.style.display='none';lyricTopEl.style.opacity='0';
+ setTimeout(()=>{if(!state.blown&&!state.songEnded)wishBtn.style.display='block';},9000);
+ if(state.songEnded)showBlessing();}
+function onSongEnd(){/* only when song truly finished; blessing waits for finale */
+ if(!song.ended&&song.currentTime<(song.duration||160)-1.5)return;
+ state.songEnded=true;lyricTopEl.style.opacity='0';
+ if(state.celebration)showBlessing();}
+function showBlessing(){if(state.blessingShown||!state.songEnded||!state.celebration)return;
+ state.blessingShown=true;wishBtn.style.display='none';
  blessing.innerHTML='<div class="en">May your life always be filled with color.<br>May every new day bring you happiness.<br><br>Happy Birthday, Panpan.<br>December 29, 2026<br><br>A little world, made just for you.<br>— David Lysander</div>'+
  '<div class="zh">愿你的生活永远充满色彩。<br>愿每一个崭新的日子都为你带来快乐。<br><br>章晨静，生日快乐。<br>2026年12月29日<br><br>一个专门为你创造的小世界。</div>';
- blessing.classList.add('on');
+ blessing.style.display='block';blessing.classList.add('on');
+ /* auto-disappear after a while so she can keep exploring */
+ setTimeout(()=>{blessing.classList.remove('on');
+  setTimeout(()=>{blessing.style.display='none';},1700);},14000);
  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.80,AC.currentTime+2);}
 wishBtn.onclick=()=>{state.wished=true;state.blown=true;wishBtn.style.display='none';
  window.__candles.forEach((f,i)=>setTimeout(()=>{f.enabled=false;},i*220));
@@ -696,10 +711,10 @@ app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
 
 // ---------- start ----------
 placeCamera();applySat();
-(async()=>{const sj=await loadJson('assets/subtitles/song.json?v=12');
+(async()=>{const sj=await loadJson('assets/subtitles/song.json?v=15');
  songSubs=(Array.isArray(sj)&&sj.length&&sj[0].en)?sj:FALLBACK_SONG_SUBS;
- friend1Subs=await loadJson('assets/subtitles/friend_01.json?v=12')||FALLBACK_F1;
- friend2Subs=await loadJson('assets/subtitles/friend_02.json?v=12')||FALLBACK_F2;
+ friend1Subs=await loadJson('assets/subtitles/friend_01.json?v=15')||FALLBACK_F1;
+ friend2Subs=await loadJson('assets/subtitles/friend_02.json?v=15')||FALLBACK_F2;
  const b=document.getElementById('begin');b.disabled=false;
  document.getElementById('loading').textContent='';
  if(Q.has('autostart'))b.click();})();
