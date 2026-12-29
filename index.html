@@ -21,11 +21,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 #begin small{display:block;font-size:13px;letter-spacing:.4em;text-indent:.4em;opacity:.9}
 #begin:disabled{opacity:.45}
 #loading{margin-top:18px;font-size:13px;letter-spacing:.3em;opacity:.8}
-#subtitle{position:fixed;left:6%;right:6%;bottom:calc(13% + env(safe-area-inset-bottom));z-index:8;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .45s ease}
+#subtitle{position:fixed;left:6%;right:6%;bottom:calc(150px + env(safe-area-inset-bottom));z-index:10000;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .45s ease}
 #subtitle.on{opacity:1}
+#subtitle .en,#subtitle .zh{display:inline-block;background:rgba(8,12,18,.45);padding:2px 14px;border-radius:12px}
+#lyricTop .en,#lyricTop .zh{display:inline-block;background:rgba(8,12,18,.40);padding:1px 10px;border-radius:10px}
 #subtitle .en{font-size:clamp(17px,4.8vw,21px);line-height:1.35;text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.75)}
 #subtitle .zh{font-size:clamp(16px,4.5vw,20px);line-height:1.5;margin-top:3px;text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.75)}
-#lyricTop{position:fixed;left:8%;right:8%;top:calc(5% + env(safe-area-inset-top));z-index:8;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .45s ease}
+#lyricTop{position:fixed;left:8%;right:8%;top:calc(70px + env(safe-area-inset-top));z-index:10000;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .45s ease}
 #lyricTop.on{opacity:1}
 #lyricTop .en{font-size:clamp(13px,3.6vw,15px);line-height:1.3;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8)}
 #lyricTop .zh{font-size:clamp(12px,3.4vw,14px);line-height:1.4;margin-top:2px;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8)}
@@ -46,27 +48,27 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 </style></head><body>
 <canvas id="gl"></canvas><div id="vignette"></div>
 <div id="opening"><div class="en">Every step brings a little more color.</div><div class="zh">每前进一步，世界便多一分色彩。</div></div>
+<button id="soundBtn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(210px + env(safe-area-inset-bottom));z-index:10001;background:rgba(20,26,34,.55);border:1px solid rgba(255,255,255,.85);color:#fff;padding:12px 28px;border-radius:999px;font-family:inherit;font-size:15px;letter-spacing:.08em">Tap for sound · 点这里播放声音</button>
 <div id="lyricTop"><div class="en"></div><div class="zh"></div></div>
 <div id="subtitle"><div class="en"></div><div class="zh"></div></div>
 <div id="hint" style="opacity:0">Left thumb to walk · Right thumb to look<br>左手行走 · 右手转动视角</div>
 <div id="joyBase"><div id="joyKnob"></div></div>
 <button id="wishBtn" class="gbtn">Make a wish · Blow Out the Candles<small>许下一个愿望 · 吹灭生日蜡烛</small></button>
 <div id="blessing" class="panel"></div>
-<div id="buttons">
-<button class="gbtn" id="replayBtn">Replay Song<small>重新播放歌曲</small></button>
-<button class="gbtn" id="exploreBtn">Explore the World<small>继续探索世界</small></button>
-<button class="gbtn" id="restartBtn">Restart Journey<small>重新开启旅程</small></button>
-</div>
 <div id="title">
 <div class="studio">VARELON STUDIOS</div>
 <h1>A WORLD FOR PANPAN</h1><div class="zh">为你而生的世界</div>
 <div class="rule"></div>
 <div class="date">December 29, 2026<br>2026年12月29日</div>
+<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v7</div>
 <button id="begin" disabled>Begin Your Journey<small>开启你的旅程</small></button>
 <div id="loading">LOADING · 加载中</div>
 </div>
-<script src="playcanvas.min.js"></script>
+<script src="playcanvas.min.js?v=7"></script>
 <script>
+window.addEventListener('error',e=>{const v=document.getElementById('ver');
+ if(v)v.textContent='v7 · '+(e.message||'error');});
+
 'use strict';
 const Q=new URLSearchParams(location.search);
 const canvas=document.getElementById('gl');
@@ -289,8 +291,8 @@ function loadNpc(url,x,z,scale){
   holder.userData.play('idle_breathe');
  });
  return holder;}
-const npc1=loadNpc('assets/models/npc1_cute_boy.glb',pathX(npc1Z)+2.6,npc1Z,0.62);
-const npc2=loadNpc('assets/models/npc2_cute_girl.glb',pathX(npc2Z)-2.7,npc2Z,0.62);
+const npc1=loadNpc('assets/models/npc1_cute_boy.glb?v=7',pathX(npc1Z)+2.6,npc1Z,0.62);
+const npc2=loadNpc('assets/models/npc2_cute_girl.glb?v=7',pathX(npc2Z)-2.7,npc2Z,0.62);
 // ---------- cake & celebration ----------
 const cakeZ=-176,cakeX=pathX(cakeZ);
 const cake=new pc.Entity();cake.setLocalPosition(cakeX,groundH(cakeX,cakeZ),cakeZ);app.root.addChild(cake);
@@ -313,8 +315,8 @@ const cake=new pc.Entity();cake.setLocalPosition(cakeX,groundH(cakeX,cakeZ),cake
  // gold plaque with lettering
  const plaqueTex=canvasTex(1024,384,(c,w,h)=>{c.clearRect(0,0,w,h);
   const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f7e3a1');gr.addColorStop(0.5,'#d9ab4e');gr.addColorStop(1,'#b9832f');
-  c.fillStyle=gr;c.beginPath();c.roundRect(14,14,w-28,h-28,46);c.fill();
-  c.strokeStyle='rgba(255,248,220,.9)';c.lineWidth=6;c.beginPath();c.roundRect(34,34,w-68,h-68,36);c.stroke();
+  c.fillStyle=gr;c.beginPath();if(c.roundRect)c.roundRect(14,14,w-28,h-28,46);else c.rect(14,14,w-28,h-28);c.fill();
+  c.strokeStyle='rgba(255,248,220,.9)';c.lineWidth=6;c.beginPath();if(c.roundRect)c.roundRect(34,34,w-68,h-68,36);else c.rect(34,34,w-68,h-68);c.stroke();
   c.fillStyle='#5d3d10';c.textAlign='center';
   c.font='600 150px "PingFang SC","Microsoft YaHei",sans-serif';c.fillText('生日快乐',w/2,168);
   c.font='700 150px "PingFang SC","Microsoft YaHei",sans-serif';c.fillText('章晨静宝宝',w/2,332);});
@@ -351,7 +353,7 @@ const balloons=[];
 // butterflies + birds
 const butterflies=[];
 (function fauna(){
- app.assets.loadFromUrl('assets/models/butterfly.glb','container',(err,asset)=>{
+ app.assets.loadFromUrl('assets/models/butterfly.glb?v=7','container',(err,asset)=>{
   if(err){console.error('butterfly load failed',err);return;}
   for(let i=0;i<14;i++){const z=-10-rnd()*165,x=pathX(z)+(rnd()-0.5)*16;
    const b=new pc.Entity();b.setLocalPosition(x,groundH(x,z)+1+rnd(),z);app.root.addChild(b);
@@ -360,7 +362,7 @@ const butterflies=[];
    butterflies.push({e:b,m,cx:x,cz:z,ph:rnd()*20,r:2+rnd()*4});}
  });
  window.__birds=[];
- app.assets.loadFromUrl('assets/models/bird.glb','container',(err,asset)=>{
+ app.assets.loadFromUrl('assets/models/bird.glb?v=7','container',(err,asset)=>{
   if(err){console.error('bird load failed',err);return;}
   for(let i=0;i<7;i++){const b=new pc.Entity();
    b.setLocalPosition((rnd()-0.5)*160,34+rnd()*22,-40-rnd()*180);app.root.addChild(b);
@@ -467,9 +469,9 @@ function footstep(){if(!AC)return;const t=AC.currentTime,len=AC.sampleRate*0.09,
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=650;
  const g=AC.createGain();g.gain.value=0.24;s.connect(f).connect(g).connect(ambientGain);s.start(t);}
-const song=new Audio('assets/audio/happy_birthday_panpan.mp3');song.preload='auto';
-const friend1=new Audio('assets/audio/friend_01.mp3');friend1.preload='auto';
-const friend2=new Audio('assets/audio/friend_02.mp3');friend2.preload='auto';
+const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=7');song.preload='auto';
+const friend1=new Audio('assets/audio/friend_01.mp3?v=7');friend1.preload='auto';
+const friend2=new Audio('assets/audio/friend_02.mp3?v=7');friend2.preload='auto';
 // ---------- subtitles ----------
 const subEl=document.getElementById('subtitle'),subEn=subEl.querySelector('.en'),subZh=subEl.querySelector('.zh');
 let subTimer=null;
@@ -482,7 +484,7 @@ const FALLBACK_F1=[{"start": 0.9, "end": 1.78, "en": "Happy birthday!", "zh": "�
 const FALLBACK_F2=[{"en": "С днём рождения!", "end": 2.45, "start": 0.45, "zh": "生日快乐！"}, {"en": "Желаю всего хорошего,", "end": 3.65, "start": 2.5, "zh": "祝你一切都好，"}, {"en": "счастья, здоровья,", "end": 5.35, "start": 3.7, "zh": "幸福、健康，"}, {"en": "любви, успехов во всём", "end": 7.0, "start": 5.45, "zh": "爱情，事事成功，"}, {"en": "и всего наилучшего!", "end": 9.75, "start": 7.05, "zh": "万事如意！"}];
 let songSubs=FALLBACK_SONG_SUBS,friend1Subs=FALLBACK_F1,friend2Subs=FALLBACK_F2;
 const pendingPlays=[];let voiceUntil=0,songRamp=null;
-function duckSong(){clearInterval(songRamp);song.volume=0.04;}
+function duckSong(){clearInterval(songRamp);song.volume=0.01;}
 function restoreSong(){clearInterval(songRamp);
  songRamp=setInterval(()=>{song.volume=Math.min(0.55,song.volume+0.035);
   if(song.volume>=0.55)clearInterval(songRamp);},90);}
@@ -505,15 +507,25 @@ function playWithSubs(audio,subs,onEnd){
   else if(subEl.classList.contains('on'))hideSub();
   const lastEnd=subs&&subs.length?subs[subs.length-1].end:0;
   if(!audio.ended&&(t<lastEnd+0.5||!audio.paused))raf=requestAnimationFrame(tick);
-  else if(audio.paused&&fallbackStart!==null&&onEnd&&!audio.__endFired){audio.__endFired=true;hideSub();onEnd();}};
- audio.onplay=()=>{fallbackStart=null;cancelAnimationFrame(raf);tick();};
+  else if(onEnd&&!audio.__endFired){audio.__endFired=true;hideSub();onEnd();}};
+ audio.onplay=()=>{document.getElementById('soundBtn').style.display='none';cancelAnimationFrame(raf);tick();};
  audio.onended=()=>{cancelAnimationFrame(raf);hideSub();if(onEnd&&!audio.__endFired){audio.__endFired=true;onEnd();}};
  audio.__endFired=false;
  cancelAnimationFrame(raf);tick(); // subtitles show even if audio is blocked
- return audio.play().catch(err=>{console.warn('audio blocked, will retry',err);
+ return audio.play().catch(err=>{console.warn('audio blocked',err);
   pendingPlays.push(audio);
+  document.getElementById('soundBtn').style.display='block';
   setTimeout(()=>{if(audio.paused&&!audio.ended)audio.play().catch(()=>{});},600);});}
-document.addEventListener('touchstart',()=>{if(AC&&AC.state==='suspended')AC.resume();
+function wxUnlock(){if(AC&&AC.state==='suspended')AC.resume();
+ [song,friend1,friend2].forEach(a=>{if(a.paused){a.play().catch(()=>{});}});}
+document.addEventListener('WeixinJSBridgeReady',()=>{wxUnlock();
+ try{WeixinJSBridge.invoke('getNetworkType',{},()=>wxUnlock());}catch(e){}},false);
+document.addEventListener('touchend',wxUnlock,{capture:true,passive:true});
+document.addEventListener('click',wxUnlock,{capture:true});
+document.getElementById('soundBtn').onclick=()=>{wxUnlock();
+ [song,friend1,friend2].forEach(a=>{if(a.paused)a.play().catch(()=>{});});
+ document.getElementById('soundBtn').style.display='none';};
+document.addEventListener('touchstart',()=>{wxUnlock();
  while(pendingPlays.length){const a=pendingPlays.shift();a.play().catch(()=>{});}},{passive:true});
 // ---------- NPC encounters ----------
 const state={npc1:false,npc2:false,celebration:false,songPlayed:false,wished:false,blown:false};
@@ -528,6 +540,7 @@ function wave(npc,t,active){if(active&&!npc.userData.waving){npc.userData.waving
  else{npc.setLocalPosition(p.x,baseY+Math.sin(t*1.4)*0.012,p.z);
   npc.setLocalEulerAngles(0,npc.getLocalEulerAngles().y,0);}}
 async function triggerNpc(which){voiceUntil=performance.now()+(which===1?4200:10400);
+ const fa=which===1?friend1:friend2;fa.muted=false;fa.volume=1;fa.loop=false;try{fa.currentTime=0;}catch(e){}
  if(which===1){state.npc1=true;
   if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.55,AC.currentTime+0.6);duckSong();
   const raw=friend1Subs||[{start:0.9,end:1.78,zh:'生日快乐！'},{start:2.2,end:2.8,zh:'生日快乐！'}];
@@ -538,7 +551,7 @@ async function triggerNpc(which){voiceUntil=performance.now()+(which===1?4200:10
   const subs=friend2Subs||[{start:0,end:9.9,en:'С днём рождения! Желаю всего хорошего, счастья, здоровья, любви, успехов во всём и всего наилучшего!',zh:'生日快乐！祝你一切都好，幸福、健康、爱情，事事成功，万事如意！'}];
   await playWithSubs(friend2,subs,()=>{restoreSong();if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.80,AC.currentTime+1);});}}
 // ---------- celebration ----------
-const wishBtn=document.getElementById('wishBtn'),blessing=document.getElementById('blessing'),buttons=document.getElementById('buttons');
+const wishBtn=document.getElementById('wishBtn'),blessing=document.getElementById('blessing');
 function startCelebration(){if(state.celebration)return;state.celebration=true;state.songPlayed=true;
  satTarget=1;
  window.__candles.forEach((f,i)=>setTimeout(()=>f.enabled=true,300+i*160));
@@ -551,16 +564,11 @@ function startCelebration(){if(state.celebration)return;state.celebration=true;s
 function onSongEnd(){if(!state.celebration)return;wishBtn.style.display='none';
  blessing.innerHTML='<div class="en">May your life always be filled with color.<br>May every new day bring you happiness.<br><br>Happy Birthday, Panpan.<br>December 29, 2026<br><br>A little world, made just for you.<br>— David Lysander</div>'+
  '<div class="zh">愿你的生活永远充满色彩。<br>愿每一个崭新的日子都为你带来快乐。<br><br>章晨静，生日快乐。<br>2026年12月29日<br><br>一个专门为你创造的小世界。</div>';
- blessing.classList.add('on');buttons.style.display='flex';
+ blessing.classList.add('on');
  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.80,AC.currentTime+2);}
 wishBtn.onclick=()=>{state.wished=true;state.blown=true;wishBtn.style.display='none';
  window.__candles.forEach((f,i)=>setTimeout(()=>{f.enabled=false;},i*220));
  setTimeout(()=>{window.__cakeGlow.light.intensity=0.5;showSub('May your wish come true.','愿你的愿望成真。',4200);},2100);};
-document.getElementById('replayBtn').onclick=()=>{blessing.classList.remove('on');buttons.style.display='none';
- if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.70,AC.currentTime+1);
- song.currentTime=0;playWithSubs(song,songSubs.length?songSubs:FALLBACK_SONG_SUBS,onSongEnd);};
-document.getElementById('exploreBtn').onclick=()=>{blessing.classList.remove('on');buttons.style.display='none';};
-document.getElementById('restartBtn').onclick=()=>{location.reload();};
 // ---------- main loop ----------
 let elapsed=0,stepAcc=0,fpsAcc=0,fpsN=0,fpsTimer=0;
 app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
@@ -590,7 +598,7 @@ app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
   satTarget=Math.max(satTarget,satForZ(4-player.maxProg));
   if(state.celebration)satTarget=1;
   player.sat+=(satTarget-player.sat)*Math.min(1,dt*0.55);
-  if(!state.songPlayed&&player.sat>0.02){state.songPlayed=true;song.currentTime=0;song.volume=0.55;
+  if(!state.songPlayed&&player.sat>0.02){state.songPlayed=true;song.muted=false;song.currentTime=0;song.volume=0.55;
    playWithSubs(song,songSubs.length?songSubs:FALLBACK_SONG_SUBS,onSongEnd);}
   applySat();
   if(streamGain)streamGain.gain.value=Math.max(0,0.34*(1-Math.abs(player.z+86)/26));
@@ -631,24 +639,26 @@ app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
 
 // ---------- start ----------
 placeCamera();applySat();
-(async()=>{songSubs=await loadJson('assets/subtitles/song.json')||FALLBACK_SONG_SUBS;
- friend1Subs=await loadJson('assets/subtitles/friend_01.json')||FALLBACK_F1;
- friend2Subs=await loadJson('assets/subtitles/friend_02.json')||FALLBACK_F2;
+(async()=>{songSubs=await loadJson('assets/subtitles/song.json?v=7')||FALLBACK_SONG_SUBS;
+ friend1Subs=await loadJson('assets/subtitles/friend_01.json?v=7')||FALLBACK_F1;
+ friend2Subs=await loadJson('assets/subtitles/friend_02.json?v=7')||FALLBACK_F2;
  const b=document.getElementById('begin');b.disabled=false;
  document.getElementById('loading').textContent='';
  if(Q.has('autostart'))b.click();})();
 document.getElementById('begin').onclick=()=>{initAudio();if(AC.state==='suspended')AC.resume();
- [song,friend1,friend2].forEach(a=>{try{a.muted=true;const p=a.play();
-  if(p)p.then(()=>{if(!(a===song&&state.songPlayed)){a.pause();a.currentTime=0;}a.muted=false;}).catch(()=>{a.muted=false;});}catch(e){a.muted=false;}});
+ [song,friend1,friend2].forEach(a=>{try{a.muted=true;a.loop=(a!==song);a.volume=0;
+  const p=a.play();if(p)p.catch(()=>{});}catch(e){}});
  if(navigator.audioSession)try{navigator.audioSession.type='playback';}catch(e){}
  player.started=true;
  document.getElementById('title').classList.add('gone');
  const op=document.getElementById('opening');op.style.opacity='1';
+ showSub('Happy birthday Panpan','生日快乐，章晨静',3500);
  setTimeout(()=>op.style.opacity='0',4600);
  const hint=document.getElementById('hint');hint.style.opacity='1';
  setTimeout(()=>hint.style.opacity='0',7000);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){song.pause();friend1.pause();friend2.pause();if(AC)AC.suspend();}
  else if(player.started){if(AC)AC.resume();if(state.celebration&&!song.ended&&song.currentTime>0)playWithSubs(song,songSubs.length?songSubs:FALLBACK_SONG_SUBS,onSongEnd);}});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>applyRes());
 app.start();
 // test hooks
 window.__game={player,state,app,song,npc1,npc2,teleport:(z,yaw)=>{player.z=z;player.x=pathX(z);if(yaw!==undefined)player.yaw=yaw;
