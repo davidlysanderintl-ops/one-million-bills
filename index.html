@@ -60,14 +60,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 <h1>A WORLD FOR PANPAN</h1><div class="zh">为你而生的世界</div>
 <div class="rule"></div>
 <div class="date">December 29, 2026<br>2026年12月29日</div>
-<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v7</div>
+<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v8</div>
 <button id="begin" disabled>Begin Your Journey<small>开启你的旅程</small></button>
 <div id="loading">LOADING · 加载中</div>
 </div>
-<script src="playcanvas.min.js?v=7"></script>
+<script src="playcanvas.min.js?v=8"></script>
 <script>
 window.addEventListener('error',e=>{const v=document.getElementById('ver');
- if(v)v.textContent='v7 · '+(e.message||'error');});
+ if(v)v.textContent='v8 · '+(e.message||'error');});
 
 'use strict';
 const Q=new URLSearchParams(location.search);
@@ -291,8 +291,8 @@ function loadNpc(url,x,z,scale){
   holder.userData.play('idle_breathe');
  });
  return holder;}
-const npc1=loadNpc('assets/models/npc1_cute_boy.glb?v=7',pathX(npc1Z)+2.6,npc1Z,0.62);
-const npc2=loadNpc('assets/models/npc2_cute_girl.glb?v=7',pathX(npc2Z)-2.7,npc2Z,0.62);
+const npc1=loadNpc('assets/models/npc1_cute_boy.glb?v=8',pathX(npc1Z)+2.6,npc1Z,0.62);
+const npc2=loadNpc('assets/models/npc2_cute_girl.glb?v=8',pathX(npc2Z)-2.7,npc2Z,0.62);
 // ---------- cake & celebration ----------
 const cakeZ=-176,cakeX=pathX(cakeZ);
 const cake=new pc.Entity();cake.setLocalPosition(cakeX,groundH(cakeX,cakeZ),cakeZ);app.root.addChild(cake);
@@ -353,7 +353,7 @@ const balloons=[];
 // butterflies + birds
 const butterflies=[];
 (function fauna(){
- app.assets.loadFromUrl('assets/models/butterfly.glb?v=7','container',(err,asset)=>{
+ app.assets.loadFromUrl('assets/models/butterfly.glb?v=8','container',(err,asset)=>{
   if(err){console.error('butterfly load failed',err);return;}
   for(let i=0;i<14;i++){const z=-10-rnd()*165,x=pathX(z)+(rnd()-0.5)*16;
    const b=new pc.Entity();b.setLocalPosition(x,groundH(x,z)+1+rnd(),z);app.root.addChild(b);
@@ -362,7 +362,7 @@ const butterflies=[];
    butterflies.push({e:b,m,cx:x,cz:z,ph:rnd()*20,r:2+rnd()*4});}
  });
  window.__birds=[];
- app.assets.loadFromUrl('assets/models/bird.glb?v=7','container',(err,asset)=>{
+ app.assets.loadFromUrl('assets/models/bird.glb?v=8','container',(err,asset)=>{
   if(err){console.error('bird load failed',err);return;}
   for(let i=0;i<7;i++){const b=new pc.Entity();
    b.setLocalPosition((rnd()-0.5)*160,34+rnd()*22,-40-rnd()*180);app.root.addChild(b);
@@ -469,9 +469,9 @@ function footstep(){if(!AC)return;const t=AC.currentTime,len=AC.sampleRate*0.09,
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=650;
  const g=AC.createGain();g.gain.value=0.24;s.connect(f).connect(g).connect(ambientGain);s.start(t);}
-const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=7');song.preload='auto';
-const friend1=new Audio('assets/audio/friend_01.mp3?v=7');friend1.preload='auto';
-const friend2=new Audio('assets/audio/friend_02.mp3?v=7');friend2.preload='auto';
+const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=8');song.preload='auto';
+const friend1=new Audio('assets/audio/friend_01.mp3?v=8');friend1.preload='auto';
+const friend2=new Audio('assets/audio/friend_02.mp3?v=8');friend2.preload='auto';
 // ---------- subtitles ----------
 const subEl=document.getElementById('subtitle'),subEn=subEl.querySelector('.en'),subZh=subEl.querySelector('.zh');
 let subTimer=null;
@@ -488,45 +488,53 @@ function duckSong(){clearInterval(songRamp);song.volume=0.01;}
 function restoreSong(){clearInterval(songRamp);
  songRamp=setInterval(()=>{song.volume=Math.min(0.55,song.volume+0.035);
   if(song.volume>=0.55)clearInterval(songRamp);},90);}
+const playCounts={};
 function playWithSubs(audio,subs,onEnd){
- let raf,fallbackStart=null;
- const tick=()=>{let t=audio.currentTime;
-  if(audio===song){
-   const line=subs&&subs.find(x=>t>=x.start&&t<x.end);
+ if(audio.__locked||audio.__done)return Promise.resolve();
+ audio.__locked=true;
+ const key=audio===song?'song':audio===friend1?'friend1':'friend2';
+ playCounts[key]=(playCounts[key]||0)+1;
+ let raf,clockStart=performance.now(),lastLine=-2;
+ const tick=()=>{
+  let t=-1;
+  if(!audio.paused&&audio.currentTime>0)t=audio.currentTime;
+  else if(audio.__error)t=(performance.now()-clockStart)/1000;
+  const line=(t>=0&&subs)?subs.find(x=>t>=x.start&&t<x.end):null;
+  if(audio===song&&performance.now()<voiceUntil){
    const top=document.getElementById('lyricTop');
-   if(performance.now()<voiceUntil){
-    if(line){top.querySelector('.en').textContent=line.en;top.querySelector('.zh').textContent=line.zh;top.classList.add('on');}
-    else top.classList.remove('on');
-    raf=requestAnimationFrame(tick);return;
-   }else top.classList.remove('on');
+   if(line){top.querySelector('.en').textContent=line.en;top.querySelector('.zh').textContent=line.zh;top.classList.add('on');}
+   else top.classList.remove('on');
+  }else{
+   document.getElementById('lyricTop').classList.remove('on');
+   if(line){const li=subs.indexOf(line);
+    if(lastLine!==li){lastLine=li;showSub(line.en,line.zh,0);}}
+   else if(subEl.classList.contains('on')&&audio!==song)hideSub();
+   else if(audio===song&&!line&&performance.now()>=voiceUntil)hideSub();
   }
-  if(audio.paused&&!audio.ended){if(fallbackStart===null)fallbackStart=performance.now();
-   t=Math.max(t,(performance.now()-fallbackStart)/1000);}
-  const line=subs&&subs.find(s=>t>=s.start&&t<s.end);
-  if(line){if(subEn.textContent!==line.en)showSub(line.en,line.zh,0);}
-  else if(subEl.classList.contains('on'))hideSub();
   const lastEnd=subs&&subs.length?subs[subs.length-1].end:0;
   if(!audio.ended&&(t<lastEnd+0.5||!audio.paused))raf=requestAnimationFrame(tick);
-  else if(onEnd&&!audio.__endFired){audio.__endFired=true;hideSub();onEnd();}};
- audio.onplay=()=>{document.getElementById('soundBtn').style.display='none';cancelAnimationFrame(raf);tick();};
- audio.onended=()=>{cancelAnimationFrame(raf);hideSub();if(onEnd&&!audio.__endFired){audio.__endFired=true;onEnd();}};
+  else if(onEnd&&!audio.__endFired){audio.__endFired=true;hideSub();onEnd();}
+ };
+ audio.onplay=()=>{document.getElementById('soundBtn').style.display='none';
+  cancelAnimationFrame(raf);tick();};
+ audio.onended=()=>{audio.__done=true;cancelAnimationFrame(raf);hideSub();
+  if(onEnd&&!audio.__endFired){audio.__endFired=true;onEnd();}};
  audio.__endFired=false;
- cancelAnimationFrame(raf);tick(); // subtitles show even if audio is blocked
- return audio.play().catch(err=>{console.warn('audio blocked',err);
-  pendingPlays.push(audio);
-  document.getElementById('soundBtn').style.display='block';
-  setTimeout(()=>{if(audio.paused&&!audio.ended)audio.play().catch(()=>{});},600);});}
+ cancelAnimationFrame(raf);tick();
+ return audio.play().catch(err=>{audio.__error=true;clockStart=performance.now();
+  console.warn('audio blocked',err);pendingPlays.push(audio);
+  document.getElementById('soundBtn').style.display='block';});}
 function wxUnlock(){if(AC&&AC.state==='suspended')AC.resume();
- [song,friend1,friend2].forEach(a=>{if(a.paused){a.play().catch(()=>{});}});}
+ [song,friend1,friend2].forEach(a=>{if(a.paused&&!a.__done&&!a.ended){a.play().catch(()=>{});}});}
 document.addEventListener('WeixinJSBridgeReady',()=>{wxUnlock();
  try{WeixinJSBridge.invoke('getNetworkType',{},()=>wxUnlock());}catch(e){}},false);
 document.addEventListener('touchend',wxUnlock,{capture:true,passive:true});
 document.addEventListener('click',wxUnlock,{capture:true});
 document.getElementById('soundBtn').onclick=()=>{wxUnlock();
- [song,friend1,friend2].forEach(a=>{if(a.paused)a.play().catch(()=>{});});
+ [song,friend1,friend2].forEach(a=>{if(a.paused&&!a.__done&&!a.ended)a.play().catch(()=>{});});
  document.getElementById('soundBtn').style.display='none';};
 document.addEventListener('touchstart',()=>{wxUnlock();
- while(pendingPlays.length){const a=pendingPlays.shift();a.play().catch(()=>{});}},{passive:true});
+ while(pendingPlays.length){const a=pendingPlays.shift();if(!a.__done&&!a.ended)a.play().catch(()=>{});}},{passive:true});
 // ---------- NPC encounters ----------
 const state={npc1:false,npc2:false,celebration:false,songPlayed:false,wished:false,blown:false};
 function facePlayer(npc,dt){const p=npc.getLocalPosition();
@@ -639,9 +647,9 @@ app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
 
 // ---------- start ----------
 placeCamera();applySat();
-(async()=>{songSubs=await loadJson('assets/subtitles/song.json?v=7')||FALLBACK_SONG_SUBS;
- friend1Subs=await loadJson('assets/subtitles/friend_01.json?v=7')||FALLBACK_F1;
- friend2Subs=await loadJson('assets/subtitles/friend_02.json?v=7')||FALLBACK_F2;
+(async()=>{songSubs=await loadJson('assets/subtitles/song.json?v=8')||FALLBACK_SONG_SUBS;
+ friend1Subs=await loadJson('assets/subtitles/friend_01.json?v=8')||FALLBACK_F1;
+ friend2Subs=await loadJson('assets/subtitles/friend_02.json?v=8')||FALLBACK_F2;
  const b=document.getElementById('begin');b.disabled=false;
  document.getElementById('loading').textContent='';
  if(Q.has('autostart'))b.click();})();
@@ -661,7 +669,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){song.pause
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>applyRes());
 app.start();
 // test hooks
-window.__game={player,state,app,song,npc1,npc2,teleport:(z,yaw)=>{player.z=z;player.x=pathX(z);if(yaw!==undefined)player.yaw=yaw;
+window.__game={player,state,app,song,playCounts,npc1,npc2,teleport:(z,yaw)=>{player.z=z;player.x=pathX(z);if(yaw!==undefined)player.yaw=yaw;
  player.maxProg=Math.max(player.maxProg,4-z);satTarget=Math.max(satTarget,satForZ(z));player.sat=satTarget;applySat();placeCamera();}};
 if(Q.has('z')){const z=parseFloat(Q.get('z'));window.__game.teleport(z,Q.has('yaw')?parseFloat(Q.get('yaw')):0);}
 </script></body></html>
