@@ -359,11 +359,14 @@ const butterflies=[];
    butterflies.push({e:b,m,cx:x,cz:z,ph:rnd()*20,r:2+rnd()*4});}
  });
  window.__birds=[];
- for(let i=0;i<7;i++){const b=new pc.Entity();b.setLocalPosition((rnd()-0.5)*160,34+rnd()*22,-40-rnd()*180);app.root.addChild(b);
-  const bm=mat(0.22,0.26,0.34,{cull:false});
-  const wl=ent(b,'plane',bm,-0.55,0,0,1.15,0.30,1,-80,0,0,false);
-  const wr=ent(b,'plane',bm,0.55,0,0,1.15,0.30,1,-80,0,0,false);
-  window.__birds.push({e:b,wl,wr,sp:2.2+rnd()*1.6,ph:rnd()*9});}
+ app.assets.loadFromUrl('assets/models/bird.glb','container',(err,asset)=>{
+  if(err){console.error('bird load failed',err);return;}
+  for(let i=0;i<7;i++){const b=new pc.Entity();
+   b.setLocalPosition((rnd()-0.5)*160,34+rnd()*22,-40-rnd()*180);app.root.addChild(b);
+   const m=asset.resource.instantiateRenderEntity();
+   m.setLocalScale(0.026,0.026,0.026);b.addChild(m);
+   window.__birds.push({e:b,m,sp:2.2+rnd()*1.6,ph:rnd()*9});}
+ });
 })();
 // confetti (instanced-look merged planes, animated as points of small quads)
 const confetti={active:0,items:[]};
@@ -605,8 +608,9 @@ app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
  for(const b of window.__birds){const p=b.e.getLocalPosition();
   b.e.setLocalPosition(p.x+dt*b.sp,p.y+Math.sin(elapsed+b.ph)*dt*0.5,p.z);
   if(p.x>190)b.e.setLocalPosition(-190,p.y,p.z);
-  const flap=Math.sin(elapsed*6+b.ph)*34;
-  b.wl.setLocalEulerAngles(-80,0,flap);b.wr.setLocalEulerAngles(-80,0,-flap);}
+  const flap=Math.sin(elapsed*7+b.ph);
+  b.e.setLocalEulerAngles(flap*10,90,flap*16);
+  if(b.m)b.m.setLocalScale(0.026*(1-Math.abs(flap)*0.30),0.026,0.026);}
  for(const b of balloons){const p=b.e.getLocalPosition();
   const targetY=b.rise?b.y0+13+Math.sin(b.ph)*2:b.y0;
   b.e.setLocalPosition(p.x+Math.sin(elapsed*0.6+b.ph)*dt*0.25,p.y+(targetY-p.y)*Math.min(1,dt*0.22)+Math.sin(elapsed*1.4+b.ph)*dt*0.12,p.z);}
