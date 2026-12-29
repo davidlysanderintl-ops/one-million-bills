@@ -1,10 +1,11 @@
 # Asset Licences — A World for Panpan
 
-- **Character models (NPC1/NPC2):** stylized comic-style characters by
+- **Character models (NPC1/NPC2):** cute stylized characters by
   **Quaternius**, **CC0 1.0** (public domain).
-  NPC1 "Casual Character": https://poly.pizza/m/kZ3DmIoGip
-  NPC2 "Animated Woman": https://poly.pizza/m/qJ2gsTUBHL
-  Unused animation clips were stripped; Idle/Wave/Interact kept.
+  NPC1 "Cube Guy Character": https://poly.pizza/m/K1IczhnvQ5
+  NPC2 "Cube Woman Character": https://poly.pizza/m/75ikp7NEDx
+  Palette colours recoloured (black hair for NPC1; blonde hair / light
+  skin for NPC2); unused animation clips stripped, Idle/Wave/Yes kept.
 - **Butterfly model:** "Monarch Butterfly" by **Paul Spooner**,
   **CC-BY 3.0** (https://creativecommons.org/licenses/by/3.0/),
   via https://poly.pizza/m/eeO11BVjvsO — credit given here as required.
