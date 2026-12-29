@@ -9,6 +9,9 @@
 - **Butterfly model:** "Monarch Butterfly" by **Paul Spooner**,
   **CC-BY 3.0** (https://creativecommons.org/licenses/by/3.0/),
   via https://poly.pizza/m/eeO11BVjvsO — credit given here as required.
+- **Bird model:** "Flying gull" by **Poly by Google**, **CC-BY 3.0**
+  (https://creativecommons.org/licenses/by/3.0/),
+  via https://poly.pizza/m/eMNhHDZakYp — credit given here as required.
 - **PlayCanvas Engine 2.x** (`playcanvas.min.js`): **MIT Licence**,
   © PlayCanvas Ltd. https://github.com/playcanvas/engine
 - **Meshopt decoder** (`meshopt_decoder.mjs`): **MIT Licence**,
