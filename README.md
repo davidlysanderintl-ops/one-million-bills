@@ -2,7 +2,7 @@
 
 Private cinematic first-person 3D birthday experience for 章晨静 (Panpan),
 December 29, 2026. A black-and-white Swiss alpine valley gradually regains
-its colour as she walks the path: two comic-style friends greet her with real voice recordings (NPC1 Chinese subtitles only; NPC2 Russian + Chinese), and at the
+its colour as she walks the path: two cute stylized friends greet her with real voice recordings (NPC1 Chinese subtitles only; NPC2 Russian + Chinese), and at the
 end of the flower slope a giant birthday cake celebration plays her song
 with full English/Chinese synced lyrics.
 
