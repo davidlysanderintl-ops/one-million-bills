@@ -60,7 +60,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 <h1>A WORLD FOR PANPAN</h1><div class="zh">为你而生的世界</div>
 <div class="rule"></div>
 <div class="date">December 29, 2026<br>2026年12月29日</div>
-<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v17</div>
+<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v18</div>
 <button id="begin" disabled>Begin Your Journey<small>开启你的旅程</small></button>
 <div id="loading">LOADING · 加载中</div>
 </div>
@@ -68,7 +68,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 <script src="playcanvas.min.js?v=17"></script>
 <script>
 window.addEventListener('error',e=>{const v=document.getElementById('ver');
- if(v)v.textContent='v17 · '+(e.message||'error');});
+ if(v)v.textContent='v18 · '+(e.message||'error');});
 
 'use strict';
 const Q=new URLSearchParams(location.search);
@@ -476,9 +476,9 @@ function footstep(){if(!AC)return;const t=AC.currentTime,len=AC.sampleRate*0.09,
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=650;
  const g=AC.createGain();g.gain.value=0.24;s.connect(f).connect(g).connect(ambientGain);s.start(t);}
-const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=17');song.preload='auto';
-const friend1=new Audio('assets/audio/friend_01.mp3?v=17');friend1.preload='auto';
-const friend2=new Audio('assets/audio/friend_02.mp3?v=17');friend2.preload='auto';
+const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=16');song.preload='auto';
+const friend1=new Audio('assets/audio/friend_01.mp3?v=16');friend1.preload='auto';
+const friend2=new Audio('assets/audio/friend_02.mp3?v=16');friend2.preload='auto';
 // ---------- subtitles ----------
 const subEl=document.getElementById('subtitle'),subEn=subEl.querySelector('.en'),subZh=subEl.querySelector('.zh');
 let subTimer=null,subOwner=null;
@@ -620,14 +620,7 @@ function startCelebration(){if(state.celebration)return;state.celebration=true;s
  if(!state.blown)wishBtn.style.display='block';}
 function onSongEnd(){/* blessing ONLY when the song has truly, fully ended.
     Reaching the cake never triggers it; if she is at the cake early, she waits. */
- const dur=song.duration;
- if(!state.songPlayed||!song.ended)return;
- if(!isFinite(dur)||dur<60||song.currentTime<dur-2){
-  /* spurious/early 'ended' (position nowhere near the end): resume the song
-     from where the lyric clock says it was, blessing stays hidden */
-  song.__done=false;song.__endFired=false;
-  try{song.currentTime=Math.min(Math.max(0,lyricT||0),(isFinite(dur)?dur:160)-3);}catch(e){}
-  song.play().catch(()=>{});return;}
+ if(song.currentTime<(song.duration||160)-1.5)return; /* no seek/resume: never touch playback here */
  state.songEnded=true;lyricTopEl.style.opacity='0';
  showBlessing();}
 function showBlessing(){if(state.blessingShown||!state.songEnded)return;
