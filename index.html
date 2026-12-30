@@ -53,22 +53,22 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 <div id="subtitle"><div class="en"></div><div class="zh"></div></div>
 <div id="hint" style="opacity:0">Left thumb to walk · Right thumb to look<br>左手行走 · 右手转动视角</div>
 <div id="joyBase"><div id="joyKnob"></div></div>
-<button id="wishBtn" class="gbtn">Make a wish · Blow Out the Candles<small>许下一个愿望 · 吹灭生日蜡烛</small></button>
+<button id="wishBtn" class="gbtn">Make a wish<small>许下一个愿望</small></button>
 <div id="blessing" class="panel" style="display:none"></div>
 <div id="title">
 <div class="studio">VARELON STUDIOS</div>
 <h1>A WORLD FOR PANPAN</h1><div class="zh">为你而生的世界</div>
 <div class="rule"></div>
 <div class="date">December 29, 2026<br>2026年12月29日</div>
-<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v16</div>
+<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v17</div>
 <button id="begin" disabled>Begin Your Journey<small>开启你的旅程</small></button>
 <div id="loading">LOADING · 加载中</div>
 </div>
 <div id="lyric-top"><div class="en"></div><div class="zh"></div></div>
-<script src="playcanvas.min.js?v=16"></script>
+<script src="playcanvas.min.js?v=17"></script>
 <script>
 window.addEventListener('error',e=>{const v=document.getElementById('ver');
- if(v)v.textContent='v16 · '+(e.message||'error');});
+ if(v)v.textContent='v17 · '+(e.message||'error');});
 
 'use strict';
 const Q=new URLSearchParams(location.search);
@@ -292,8 +292,8 @@ function loadNpc(url,x,z,scale){
   holder.userData.play('idle_breathe');
  });
  return holder;}
-const npc1=loadNpc('assets/models/npc1_cute_boy.glb?v=16',pathX(npc1Z)+2.6,npc1Z,0.62);
-const npc2=loadNpc('assets/models/npc2_cute_girl.glb?v=16',pathX(npc2Z)-2.7,npc2Z,0.62);
+const npc1=loadNpc('assets/models/npc1_cute_boy.glb?v=17',pathX(npc1Z)+2.6,npc1Z,0.62);
+const npc2=loadNpc('assets/models/npc2_cute_girl.glb?v=17',pathX(npc2Z)-2.7,npc2Z,0.62);
 // ---------- cake & celebration ----------
 const cakeZ=-176,cakeX=pathX(cakeZ);
 const cake=new pc.Entity();cake.setLocalPosition(cakeX,groundH(cakeX,cakeZ),cakeZ);app.root.addChild(cake);
@@ -354,7 +354,7 @@ const balloons=[];
 // butterflies + birds
 const butterflies=[];
 (function fauna(){
- app.assets.loadFromUrl('assets/models/butterfly.glb?v=16','container',(err,asset)=>{
+ app.assets.loadFromUrl('assets/models/butterfly.glb?v=17','container',(err,asset)=>{
   if(err){console.error('butterfly load failed',err);return;}
   for(let i=0;i<14;i++){const z=-10-rnd()*165,x=pathX(z)+(rnd()-0.5)*16;
    const b=new pc.Entity();b.setLocalPosition(x,groundH(x,z)+1+rnd(),z);app.root.addChild(b);
@@ -363,7 +363,7 @@ const butterflies=[];
    butterflies.push({e:b,m,cx:x,cz:z,ph:rnd()*20,r:2+rnd()*4});}
  });
  window.__birds=[];
- app.assets.loadFromUrl('assets/models/bird.glb?v=16','container',(err,asset)=>{
+ app.assets.loadFromUrl('assets/models/bird.glb?v=17','container',(err,asset)=>{
   if(err){console.error('bird load failed',err);return;}
   for(let i=0;i<7;i++){const b=new pc.Entity();
    b.setLocalPosition((rnd()-0.5)*160,34+rnd()*22,-40-rnd()*180);app.root.addChild(b);
@@ -476,9 +476,9 @@ function footstep(){if(!AC)return;const t=AC.currentTime,len=AC.sampleRate*0.09,
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=650;
  const g=AC.createGain();g.gain.value=0.24;s.connect(f).connect(g).connect(ambientGain);s.start(t);}
-const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=16');song.preload='auto';
-const friend1=new Audio('assets/audio/friend_01.mp3?v=16');friend1.preload='auto';
-const friend2=new Audio('assets/audio/friend_02.mp3?v=16');friend2.preload='auto';
+const song=new Audio('assets/audio/happy_birthday_panpan.mp3?v=17');song.preload='auto';
+const friend1=new Audio('assets/audio/friend_01.mp3?v=17');friend1.preload='auto';
+const friend2=new Audio('assets/audio/friend_02.mp3?v=17');friend2.preload='auto';
 // ---------- subtitles ----------
 const subEl=document.getElementById('subtitle'),subEn=subEl.querySelector('.en'),subZh=subEl.querySelector('.zh');
 let subTimer=null,subOwner=null;
@@ -615,14 +615,24 @@ function startCelebration(){if(state.celebration)return;state.celebration=true;s
  burstConfetti(150);setTimeout(()=>burstConfetti(110),9000);setTimeout(()=>burstConfetti(170),78000);
  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.70,AC.currentTime+2);
  /* music keeps playing from first colour; never restarted at cake */
- setTimeout(()=>{if(!state.blown&&!state.songEnded)wishBtn.style.display='block';},9000);
- if(state.songEnded)showBlessing();}
-function onSongEnd(){/* only when song truly finished; blessing waits for finale */
- if(!song.ended&&song.currentTime<(song.duration||160)-1.5)return;
+ /* wish/blow buttons appear as soon as she reaches the cake,
+    whatever the song is doing; blessing is NOT triggered here */
+ if(!state.blown)wishBtn.style.display='block';}
+function onSongEnd(){/* blessing ONLY when the song has truly, fully ended.
+    Reaching the cake never triggers it; if she is at the cake early, she waits. */
+ const dur=song.duration;
+ if(!state.songPlayed||!song.ended)return;
+ if(!isFinite(dur)||dur<60||song.currentTime<dur-2){
+  /* spurious/early 'ended' (position nowhere near the end): resume the song
+     from where the lyric clock says it was, blessing stays hidden */
+  song.__done=false;song.__endFired=false;
+  try{song.currentTime=Math.min(Math.max(0,lyricT||0),(isFinite(dur)?dur:160)-3);}catch(e){}
+  song.play().catch(()=>{});return;}
  state.songEnded=true;lyricTopEl.style.opacity='0';
- if(state.celebration)showBlessing();}
-function showBlessing(){if(state.blessingShown||!state.songEnded||!state.celebration)return;
- state.blessingShown=true;wishBtn.style.display='none';
+ showBlessing();}
+function showBlessing(){if(state.blessingShown||!state.songEnded)return;
+ state.blessingShown=true;
+ /* do not hide the wish/blow button: it must stay usable at the cake */
  blessing.innerHTML='<div class="en">May your life always be filled with color.<br>May every new day bring you happiness.<br><br>Happy Birthday, Panpan.<br>December 29, 2026<br><br>A little world, made just for you.<br>— David Lysander</div>'+
  '<div class="zh">愿你的生活永远充满色彩。<br>愿每一个崭新的日子都为你带来快乐。<br><br>章晨静，生日快乐。<br>2026年12月29日<br><br>一个专门为你创造的小世界。</div>';
  blessing.style.display='block';blessing.classList.add('on');
@@ -630,7 +640,9 @@ function showBlessing(){if(state.blessingShown||!state.songEnded||!state.celebra
  setTimeout(()=>{blessing.classList.remove('on');
   setTimeout(()=>{blessing.style.display='none';},1700);},14000);
  if(ambientGain)ambientGain.gain.linearRampToValueAtTime(0.80,AC.currentTime+2);}
-wishBtn.onclick=()=>{state.wished=true;state.blown=true;wishBtn.style.display='none';
+wishBtn.onclick=()=>{if(!state.wished){state.wished=true;
+  wishBtn.innerHTML='Blow Out the Candles<small>吹灭生日蜡烛</small>';return;}
+ state.blown=true;wishBtn.style.display='none';
  window.__candles.forEach((f,i)=>setTimeout(()=>{f.enabled=false;},i*220));
  setTimeout(()=>{window.__cakeGlow.light.intensity=0.5;showSub('May your wish come true.','愿你的愿望成真。',4200,'wish');},2100);};
 // ---------- main loop ----------
@@ -708,10 +720,10 @@ app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
 
 // ---------- start ----------
 placeCamera();applySat();
-(async()=>{const sj=await loadJson('assets/subtitles/song.json?v=16');
+(async()=>{const sj=await loadJson('assets/subtitles/song.json?v=17');
  songSubs=(Array.isArray(sj)&&sj.length&&sj[0].en)?sj:FALLBACK_SONG_SUBS;
- friend1Subs=await loadJson('assets/subtitles/friend_01.json?v=16')||FALLBACK_F1;
- friend2Subs=await loadJson('assets/subtitles/friend_02.json?v=16')||FALLBACK_F2;
+ friend1Subs=await loadJson('assets/subtitles/friend_01.json?v=17')||FALLBACK_F1;
+ friend2Subs=await loadJson('assets/subtitles/friend_02.json?v=17')||FALLBACK_F2;
  const b=document.getElementById('begin');b.disabled=false;
  document.getElementById('loading').textContent='';
  if(Q.has('autostart'))b.click();})();
