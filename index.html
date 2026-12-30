@@ -60,7 +60,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 <h1>A WORLD FOR PANPAN</h1><div class="zh">为你而生的世界</div>
 <div class="rule"></div>
 <div class="date">December 29, 2026<br>2026年12月29日</div>
-<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v18</div>
+<div id="ver" style="margin-top:10px;font-size:11px;letter-spacing:.3em;opacity:.55">v19</div>
 <button id="begin" disabled>Begin Your Journey<small>开启你的旅程</small></button>
 <div id="loading">LOADING · 加载中</div>
 </div>
@@ -68,7 +68,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action
 <script src="playcanvas.min.js?v=17"></script>
 <script>
 window.addEventListener('error',e=>{const v=document.getElementById('ver');
- if(v)v.textContent='v18 · '+(e.message||'error');});
+ if(v)v.textContent='v19 · '+(e.message||'error');});
 
 'use strict';
 const Q=new URLSearchParams(location.search);
@@ -500,6 +500,7 @@ function duckSong(){/* friend speaking: music keeps playing continuously; top ly
 function restoreSong(){musicPausedForVoice=false;songWasPlaying=false;}
 const lyricTopEl=document.getElementById('lyric-top'),lyricEn=lyricTopEl.querySelector('.en'),lyricZh=lyricTopEl.querySelector('.zh');
 let lyricTimer=null,lyricT=0,lyricLastMs=0,lyricStarted=false,lyricLastCt=-1;
+let songStartedAtMs=0,songEndRecheck=null; /* set only at first-colour song start */
 const LYRIC_LEAD=0.35; /* subtitles were half a beat late: show each line slightly ahead */
 function startLyricEngine(){
  if(lyricStarted)return;lyricStarted=true;lyricT=0;lyricLastMs=performance.now();
@@ -619,11 +620,22 @@ function startCelebration(){if(state.celebration)return;state.celebration=true;s
     whatever the song is doing; blessing is NOT triggered here */
  if(!state.blown)wishBtn.style.display='block';}
 function onSongEnd(){/* blessing ONLY when the song has truly, fully ended.
-    Reaching the cake never triggers it; if she is at the cake early, she waits. */
- if(song.currentTime<(song.duration||160)-1.5)return; /* no seek/resume: never touch playback here */
+    Strict gate, ALL required: song genuinely started at first colour,
+    elapsed >=150s OR currentTime>=duration-2 (duration>=60),
+    lyric clock >=150, and the song actually ended / is at its end.
+    An early/spurious 'ended' (e.g. from the muted prime at Begin, or a
+    bogus short duration on iOS) is ignored: lyrics stay, playback is
+    never touched, and we recheck so the genuine end still shows it. */
+ if(state.blessingShown)return;
+ const dur=song.duration,ct=song.currentTime||0;
+ const elapsed=songStartedAtMs?(performance.now()-songStartedAtMs)/1000:0;
+ const nearEnd=isFinite(dur)&&dur>=60&&ct>=dur-2;
+ if(!(songStartedAtMs&&(song.ended||nearEnd)&&(elapsed>=150||nearEnd)&&lyricT>=150)){
+  if(!songEndRecheck)songEndRecheck=setTimeout(()=>{songEndRecheck=null;onSongEnd();},1000);
+  return;}
  state.songEnded=true;lyricTopEl.style.opacity='0';
  showBlessing();}
-function showBlessing(){if(state.blessingShown||!state.songEnded)return;
+function showBlessing(){if(state.blessingShown||!state.songEnded||lyricT<150)return;
  state.blessingShown=true;
  /* do not hide the wish/blow button: it must stay usable at the cake */
  blessing.innerHTML='<div class="en">May your life always be filled with color.<br>May every new day bring you happiness.<br><br>Happy Birthday, Panpan.<br>December 29, 2026<br><br>A little world, made just for you.<br>— David Lysander</div>'+
@@ -667,13 +679,14 @@ app.on('update',dt=>{dt=Math.min(dt,0.05);elapsed+=dt;
   satTarget=Math.max(satTarget,satForZ(4-player.maxProg));
   if(state.celebration)satTarget=1;
   player.sat+=(satTarget-player.sat)*Math.min(1,dt*0.55);
-  if(!state.songPlayed&&player.sat>0.02){state.songPlayed=true;song.muted=false;song.volume=0.55;
+  if(!state.songPlayed&&player.sat>0.02){state.songPlayed=true;songStartedAtMs=performance.now();song.muted=false;song.volume=0.55;
    try{song.currentTime=0;}catch(e){}
    playWithSubs(song,songSubs.length?songSubs:FALLBACK_SONG_SUBS,onSongEnd);}
   /* self-heal: music audible but lyric engine never started -> start it */
   if(state.songPlayed&&!lyricStarted)startLyricEngine();
-  if(state.songPlayed&&!song.__locked&&!song.__done&&!song.paused&&!song.ended)
-   playWithSubs(song,songSubs.length?songSubs:FALLBACK_SONG_SUBS,onSongEnd);
+  if(state.songPlayed&&!song.__locked&&!song.__done&&!song.paused&&!song.ended){
+   if(!songStartedAtMs)songStartedAtMs=performance.now();
+   playWithSubs(song,songSubs.length?songSubs:FALLBACK_SONG_SUBS,onSongEnd);}
   applySat();
   if(streamGain)streamGain.gain.value=Math.max(0,0.34*(1-Math.abs(player.z+86)/26));
   const d1=Math.hypot(player.x-npc1.getLocalPosition().x,player.z-npc1Z);
